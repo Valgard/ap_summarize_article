@@ -37,9 +37,17 @@ with hyphens and without stop words, for example
 Each file has five blocks, separated by `---`:
 
 1. **Metadata:** author, source URL and publication date
-2. **Kernthese:** the article's central claim in one to three sentences
-3. **Main part:** one `##` section per topic, roughly 20–30 % of the original length
-4. **Fazit:** the conclusion
+2. **Kernthese:** the author's central claim and its main reason in one to three sentences;
+   for an article that makes no claim of its own (a chronicle, a how-to, an announcement),
+   the main finding the text supports, marked as derived
+3. **Main part:** one `##` section per argument, piece of evidence, example or limitation
+   that carries the Kernthese; commands, settings and figures a reader may want to look up
+   are kept. Kernthese and main part together stay at or below 30 % of the original length,
+   measured after writing (no limit for originals under 500 words)
+4. **Fazit:** two labelled paragraphs — the author's own conclusion (or a note that there
+   is none), then an assessment of the article: how well it is supported, what it leaves
+   out, what interests the author has, what it is good for; anything taken from outside
+   the article is marked as such
 5. **Original text:** the cleaned article in its original language, inside a collapsed
    `<details>` block
 

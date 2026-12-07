@@ -38,8 +38,10 @@ curl -sL -A "Mozilla/5.0" "<URL>"
 1. **Abrufen** des Artikels (siehe *Abrufen*)
 2. **Originaltext sichern:** Den abgerufenen Artikeltext (bereinigt um Navigation, Werbung, Footer etc.) für den `<details>`-Block aufbewahren
 3. **Duplikat-Check:** Prüfen ob im Ablageordner bereits eine Datei für diesen Artikel existiert → falls ja, den User fragen: überschreiben, abbrechen oder neuen Slug wählen?
-4. **Schreiben** der MD-Datei im unten beschriebenen Format (inkl. Originaltext im `<details>`-Block)
-5. **Speichern** nach `<Ablageordner>/{dateiname}.md`
+4. **Kernthese bestimmen** (siehe *Inhalt*), bevor der Rest geschrieben wird — Hauptteil und Fazit bauen auf ihr auf
+5. **Schreiben** der MD-Datei im unten beschriebenen Format (inkl. Originaltext im `<details>`-Block)
+6. **Speichern** nach `<Ablageordner>/{dateiname}.md`
+7. **Länge prüfen** (siehe *Inhalt*) und bei Überschreitung kürzen
 
 **Bei Zugriffsfehler** (Paywall, 403 + cURL-Fallback schlägt fehl): User informieren und abbrechen. Keine Teildatei auf Basis unvollständiger Inhalte erstellen.
 
@@ -48,7 +50,7 @@ curl -sL -A "Mozilla/5.0" "<URL>"
 1. **Datei lesen** — bestehende Metadaten (Autor, Quelle, Datum) und Dateiname merken
 2. **Quell-URL extrahieren** aus den Metadaten (`- **Quelle:** <URL>`)
 3. **Artikel abrufen** (siehe *Abrufen*)
-4. **Datei komplett neu schreiben** — Zusammenfassung und Originaltext auf Basis des aktuellen Artikeltexts neu generieren, im selben Format wie bei "Neu erstellen"
+4. **Datei komplett neu schreiben** — Zusammenfassung und Originaltext auf Basis des aktuellen Artikeltexts neu generieren, im selben Format und mit denselben Schritten wie bei "Neu erstellen" (Kernthese bestimmen, Länge prüfen)
 5. **Dateiname beibehalten** — den bestehenden Dateinamen nicht ändern
 
 **Bei Zugriffsfehler:** User informieren, Datei unverändert lassen.
@@ -72,6 +74,22 @@ Slug-Formel: **Kernbegriffe aus dem Titel + Quelle/Autor + Jahr**
   - "My LLM Coding Workflow Going into 2026" (Addy Osmani) → `llm-coding-workflow-addy-osmani-2026.md`
   - "No Coding Before 10am" (Michael Bloch, 2026) → `no-coding-before-10am-bloch-2026.md`
 
+## Inhalt
+
+Die Zusammenfassung arbeitet heraus, was der Artikel behauptet und womit er es begründet. Ihre Teile:
+
+- **Kernthese:** die Behauptung des Autors — eine Aussage über die Sache, die zutreffen oder nicht zutreffen kann, mit ihrer wichtigsten Begründung. Prüffrage: Würde der Autor diese Sätze als seine Aussage unterschreiben?
+- **Kernthese, wenn der Artikel selbst keine These aufstellt** (Chronik, Anleitung, Ankündigung, Dokumentation): die wichtigste Erkenntnis, die der Text belegt, als Aussage formuliert und mit „(aus dem Text abgeleitet)" am Ende gekennzeichnet.
+- **Hauptteil:** trägt die Kernthese. Jeder Abschnitt liefert ein Argument, einen Beleg, ein Beispiel oder eine Einschränkung dazu; seine Überschrift sagt, was er beiträgt. Was ein Leser später nachschlagen will — Befehle, Einstellungen, Zahlen, Namen —, bleibt erhalten, auch wenn es die Kernthese nicht trägt. Alles Übrige schrumpft auf einen Satz.
+- **Fazit:** zwei Absätze in fester Reihenfolge, wie in der Vorlage unten — erst der Schluss des Autors, dann die eigene Einordnung. Die Einordnung bewertet den Artikel aus seinem Text heraus; eine Aussage aus eigenem Wissen beginnt mit „Nach eigenem Wissen:".
+- **Länge:** Kernthese und Hauptteil zusammen höchstens 30 % des Originals; Metadaten und Fazit zählen nicht mit. Nach dem Speichern messen:
+
+  ```bash
+  awk '/^## Kernthese/{z=1} /^## Fazit/{z=0} /^<details>$/{o=1} z{s+=NF} o{n+=NF} END{if(!n){print "kein Originaltext-Block"; exit 1}; printf "%.1f %% von %d Wörtern\n", 100*s/n, n}' "<Pfad der Datei>"
+  ```
+
+  Über 30 %: kürzen und neu messen; zuerst fällt, was weder die Kernthese trägt noch zum Nachschlagen dient. Hat das Original unter 500 Wörter, entfällt die Grenze.
+
 ## Format der MD-Datei
 
 ~~~markdown
@@ -85,23 +103,25 @@ Slug-Formel: **Kernbegriffe aus dem Titel + Quelle/Autor + Jahr**
 
 ## Kernthese
 
-Ausformulierte Kernaussage des Artikels in 1-3 Sätzen. Reiner Fließtext, keine Inline-Formatierung.
+Die Behauptung des Autors mit ihrer wichtigsten Begründung in 1-3 Sätzen (siehe *Inhalt*). Reiner Fließtext, keine Inline-Formatierung.
 
 ---
 
-## {Thematischer Abschnitt 1}
+## {Überschrift, die sagt, was dieser Teil zur Kernthese beiträgt}
 
-[Hauptthemen in eigenen ##-Abschnitten zusammenfassen. ###-Unterabschnitte, Bullet-Listen und Tabellen wo sinnvoll.]
+[Argument, Beleg, Beispiel oder Einschränkung. ###-Unterabschnitte, Bullet-Listen und Tabellen wo sinnvoll.]
 
-## {Thematischer Abschnitt 2}
+## {Nächster Teil}
 
-[Weitere Abschnitte je nach Artikelumfang und -struktur.]
+[Weitere Abschnitte, so viele die Kernthese braucht.]
 
 ---
 
 ## Fazit
 
-Zusammenfassendes Fazit des Autors oder eigene Einordnung.
+**Autor:** Der Schluss, den der Autor selbst zieht. Zieht er keinen: „Kein eigenes Resümee."
+
+**Einordnung:** Eigene Bewertung — wie tragfähig die Belege sind, was fehlt, welche Interessen der Autor hat, wofür der Artikel taugt.
 
 ---
 
@@ -128,8 +148,8 @@ Zusammenfassendes Fazit des Autors oder eigene Einordnung.
 - **Metadaten-Format:** Ungeordnete Liste mit `- **Feld:** Wert` — keine Blockquotes, keine andere Formatierung
 - **Metadaten-Reihenfolge:** Autor → Quelle → Datum
 - **Quelle:** Nackte URL in spitzen Klammern `<https://...>` — kein benannter Markdown-Link
-- **`---`-Trennlinien:** Nur zwischen den fünf Hauptblöcken: Metadaten / Kernthese / Hauptteil / Fazit / Originaltext — **nicht** zwischen einzelnen thematischen Abschnitten
-- **Unterüberschriften (`###`):** Erlaubt innerhalb thematischer `##`-Abschnitte für Untergliederung
+- **`---`-Trennlinien:** Nur zwischen den fünf Hauptblöcken: Metadaten / Kernthese / Hauptteil / Fazit / Originaltext — **nicht** zwischen den Abschnitten des Hauptteils
+- **Unterüberschriften (`###`):** Erlaubt innerhalb der `##`-Abschnitte des Hauptteils für Untergliederung
 - **Umlaute:** UTF-8 verwenden (ä, ö, ü, ß) — keine Umschreibungen (ae, oe, ue)
 
 ### Fehlende Metadaten
@@ -143,7 +163,7 @@ Zusammenfassendes Fazit des Autors oder eigene Einordnung.
 
 - **Sprache:** Deutsch, Fachbegriffe dürfen englisch bleiben
 - **Ton:** Sachlich, nah am Original, aber eigenständig formuliert
-- **Abschnitte** richten sich nach dem Artikelinhalt — kein festes Schema
+- **Abschnitte** richten sich nach dem, was die Kernthese trägt — kein festes Schema
 - **Tabellen** für strukturierte Vergleiche oder Auflistungen
-- **Tiefe:** Nachvollziehbar und ausführlich, nicht nur oberflächliche Bullet-Points. Richtwert: 20–30 % der Originallänge
+- **Tiefe:** Ganze Sätze, die Begründungen mittragen, statt Stichworten. Länge: 20–30 % des Originals, höchstens 30 % (siehe *Inhalt*)
 - Keine Emojis
